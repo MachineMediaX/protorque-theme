@@ -119,6 +119,90 @@ add_action( 'init', function () {
 }, 20 );
 
 /**
+ * 2026-12-01: two posts published on the live site after the export, copied as published there (Shane).
+ * Workovers (live Dec 1) and Planning a Midstream Turnaround (live Nov 10). Featured images in assets/media/news.
+ */
+function pt_migration_blog_2026_12_01() {
+	if ( pt_migration_done( 'blog-2026-12-01' ) ) {
+		return;
+	}
+	$h = function ( $t ) { return "<!-- wp:heading {\"level\":3} -->\n<h3 class=\"wp-block-heading\">$t</h3>\n<!-- /wp:heading -->\n\n"; };
+	$p = function ( $t ) { return "<!-- wp:paragraph -->\n<p>$t</p>\n<!-- /wp:paragraph -->\n\n"; };
+
+	$posts = [
+		[
+			'slug'  => 'workovers-verifying-tubing-make-up',
+			'title' => 'Workovers: Verifying Tubing Make-Up When the String Goes Back In',
+			'date'  => '2026-12-01 15:08:40',
+			'seo'   => 'Workover Tubing Make-Up: Why Verification Matters',
+			'desc'  => 'Used tubing, mixed connections and pressure to get back on production. Why tubing make-up on a workover needs inspection, the right torque, and a record of every connection.',
+			'body'  =>
+				$p( 'A workover puts used pipe back to work. The tubing string that comes out of the well rarely goes back in the same way: some joints are replaced, couplings are changed, and completion equipment is added or swapped. Every one of those changes is a connection that has to hold pressure for years, made up on a service rig with the well waiting to come back on.' ) .
+				$h( 'Pulled tubing has a history' ) .
+				$p( 'Tubing that has been in a well has been made up and broken out before, sometimes several times. It has seen corrosion, pressure cycles, and in rod-pumped wells, wear on the inside wall. Some of it is fit to run again and some is not.' ) .
+				$p( 'Sorting that out happens before the run. Threads are cleaned and inspected, so damage is found on the rack. Each joint is <a href="/vacuum-drifting-a-safer-quieter-way-to-confirm-casing-id-before-running/">drifted</a> to confirm the inside diameter is clear. Some operators add a full-body inspection, and sometimes ultrasonic testing, before a re-run. A joint that fails is laid out before it reaches the floor. In many cases cost decides it, and the entire string is replaced.' ) .
+				$h( 'One string, more than one specification' ) .
+				$p( 'A workover string is often mixed. Used joints sit beside new ones, and packers, nipples and crossovers bring their own connections. Standard API tubing is made up to a torque and position. Premium connections are made up to a shoulder or, for wedge-style connections, to a specific final torque with a clean make-up graph and no anomalies along the way. The same crew can see more than one type on the same run, each with its own torque values and acceptance parameters.' ) .
+				$p( 'Getting that right depends on knowing which specification applies to the connection in the tongs, and confirming that the make-up parameters are met.' ) .
+				$h( 'A record for every connection' ) .
+				$p( '<a href="/catm-why-every-connection-should-be-made-up-under-analysis/">Computer analyzed torque monitoring</a> graphs each make-up against its specification. A cross-thread, a galled thread or a low-torque connection shows on the graph as it happens, while the joint can still be backed out and replaced. When the run is complete, there is a record of what went in the well and how each connection was made up.' ) .
+				$p( 'That record matters if the well later leaks. Downhole logs are compared with the graph for each connection to determine whether a connection failed, and why.' ) .
+				$h( 'What a second trip costs' ) .
+				$p( 'A tubing leak after a workover means the service rig comes back, the string is pulled again, and the well is down for a second time. Inspection and verified make-up are a small part of the workover cost. A repeat job is not.' ) .
+				$p( 'ProTorque provides thread cleaning, inspection, vacuum drifting, and computer analyzed torque monitoring for tubing runs. If you have workovers planned, <a href="/contact-us/">get in touch</a> and we will walk through the string with you.' ),
+		],
+		[
+			'slug'  => 'planning-a-midstream-turnaround',
+			'title' => 'Planning a Midstream Turnaround: How Scope Discipline Protects Your Schedule',
+			'date'  => '2026-11-10 15:20:58',
+			'seo'   => 'Planning a Midstream Turnaround: Scope and Schedule',
+			'desc'  => 'How scope discipline, sequencing and planning keep a midstream turnaround on schedule and bring the facility back online on time.',
+			'body'  =>
+				$p( 'A turnaround is the most schedule-sensitive work a midstream facility does. The facility comes offline, a compressed window opens, and a year of deferred maintenance and capital work has to be executed before it comes back. Every hour counts, and the schedule is set long before the first crew arrives.' ) .
+				$h( 'Overruns come from scope, not effort' ) .
+				$p( 'When a turnaround runs long, the cause is rarely that the crews worked too slowly. It is that the scope was not locked, the sequencing was not planned, or work was discovered mid-outage that should have been identified ahead of time. Scope creep is the enemy of the schedule, and it is defeated before the facility goes down, not during.' ) .
+				$h( 'Planning is the work' ) .
+				$p( 'The planning phase decides the outcome. What is in scope, what is explicitly out, the order operations run in, where crews hand off, what materials and equipment stage in advance, and what contingency exists if something is found behind a flange. A turnaround that is well planned executes almost quietly. A poorly planned one improvises, and improvisation costs days.' ) .
+				$h( 'Sequencing and disruption' ) .
+				$p( 'Minimal operational disruption is a function of sequencing. The right order of work keeps crews from waiting on each other, keeps the critical path clear, and keeps the facility&rsquo;s return-to-service date intact. When multiple disciplines are working in a compressed window, sequencing is what separates coordinated execution from a traffic jam.' ) .
+				$h( 'Execution that brings it back on time' ) .
+				$p( 'ProTorque Midstream supports turnarounds and outages from planning through execution. Our crews plan the scope, sequence the work, and execute to bring the facility back online on schedule. The objective is the one every operator shares: the facility comes back when it was supposed to, with the work done right, and the next run is cleaner because this one was planned.' ),
+		],
+	];
+
+	$author = get_users( [ 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ] );
+	$news   = get_term_by( 'slug', 'news', 'category' );
+	$added  = false;
+	foreach ( $posts as $post ) {
+		if ( get_page_by_path( $post['slug'], OBJECT, 'post' ) ) {
+			continue;
+		}
+		$id = wp_insert_post( [
+			'post_type'     => 'post',
+			'post_status'   => 'publish',
+			'post_name'     => $post['slug'],
+			'post_title'    => $post['title'],
+			'post_date'     => $post['date'],
+			'post_author'   => $author ? (int) $author[0] : 1,
+			'post_excerpt'  => $post['desc'],
+			'post_content'  => $post['body'],
+			'post_category' => $news ? [ (int) $news->term_id ] : [],
+			'meta_input'    => [
+				'_pt_seo_title'        => $post['seo'],
+				'_pt_meta_description' => $post['desc'],
+			],
+		] );
+		$added = $added || ( $id && ! is_wp_error( $id ) );
+	}
+	if ( $added && function_exists( 'pt_seed_news_media' ) ) {
+		delete_option( 'pt_news_media_complete' );
+		pt_seed_news_media();
+	}
+	pt_migration_mark( 'blog-2026-12-01' );
+}
+add_action( 'init', 'pt_migration_blog_2026_12_01', 24 );
+
+/**
  * 2026-11-17 (Kim, final feedback): I&E naming in stored titles (pages, menu items), and the five seeded
  * test job postings removed until real postings are supplied.
  */
