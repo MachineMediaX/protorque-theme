@@ -202,6 +202,51 @@ function pt_migration_blog_2026_12_01() {
 }
 add_action( 'init', 'pt_migration_blog_2026_12_01', 24 );
 
+/** 2026-12-01: Field Fabrication Done to Standard (live Oct 27), also missing from the export. Copied as published on the live site. */
+function pt_migration_blog_field_fabrication() {
+	if ( pt_migration_done( 'blog-field-fabrication' ) ) {
+		return;
+	}
+	$h = function ( $t ) { return "<!-- wp:heading {\"level\":3} -->\n<h3 class=\"wp-block-heading\">$t</h3>\n<!-- /wp:heading -->\n\n"; };
+	$p = function ( $t ) { return "<!-- wp:paragraph -->\n<p>$t</p>\n<!-- /wp:paragraph -->\n\n"; };
+	$slug = 'field-fabrication-done-to-standard';
+	$desc = 'Field fabrication done to a certified welding standard, on site, with documentation operators can audit. How ProTorque Midstream reduces rework in midstream construction.';
+	if ( ! get_page_by_path( $slug, OBJECT, 'post' ) ) {
+		$author = get_users( [ 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ] );
+		$news   = get_term_by( 'slug', 'news', 'category' );
+		$id     = wp_insert_post( [
+			'post_type'     => 'post',
+			'post_status'   => 'publish',
+			'post_name'     => $slug,
+			'post_title'    => 'Field Fabrication Done to Standard: Reducing Rework in Midstream Construction',
+			'post_date'     => '2026-10-27 15:28:17',
+			'post_author'   => $author ? (int) $author[0] : 1,
+			'post_excerpt'  => $desc,
+			'post_content'  =>
+				$p( 'On a midstream construction site, fabrication is where quality and schedule meet. Structural steel, pipe supports, skids, and equipment mounts all have to be built and set in place, and how that fabrication is done decides whether the project moves forward cleanly or stops to redo work that did not hold up.' ) .
+				$h( 'The shop comes to the site' ) .
+				$p( 'Field fabrication brings shop capability to the job site. Instead of fabricating components elsewhere and shipping them in, crews build and install on location. That removes a common failure point in construction: components fabricated off-site that arrive and do not fit the as-built conditions, sending the project back to the shop and the schedule into delay.' ) .
+				$p( 'Fabricating in the field means the work is built to the conditions that actually exist, not to a drawing that may have drifted from reality. It keeps the project moving and keeps fit-up problems from becoming schedule problems.' ) .
+				$h( 'Done to a certified standard' ) .
+				$p( 'The risk people associate with field fabrication is quality, and that risk is real when the work is not held to standard. ProTorque Midstream crews fabricate and weld in the field to a certified welding standard, documented to a level operators can audit. The standard does not drop because the work moved out of the shop.' ) .
+				$p( 'Documentation matters as much as the weld. Operators need records they can verify, now and years later when integrity is reassessed. Fabrication done to standard and documented properly is fabrication that does not come back as a question.' ) .
+				$h( 'Quality you can verify, rework you avoid' ) .
+				$p( 'Rework is one of the quietest cost drivers in construction. A weld that fails inspection, a support that does not hold, a skid that has to be re-set all cost time and money that never appeared in the plan. Fabrication done right the first time, to a certified standard, in the field where it fits, is how that cost stays out of the project. Quality you can verify, rework you avoid.' ),
+			'post_category' => $news ? [ (int) $news->term_id ] : [],
+			'meta_input'    => [
+				'_pt_seo_title'        => 'Field Fabrication to Standard in Midstream Construction',
+				'_pt_meta_description' => $desc,
+			],
+		] );
+		if ( $id && ! is_wp_error( $id ) && function_exists( 'pt_seed_news_media' ) ) {
+			delete_option( 'pt_news_media_complete' );
+			pt_seed_news_media();
+		}
+	}
+	pt_migration_mark( 'blog-field-fabrication' );
+}
+add_action( 'init', 'pt_migration_blog_field_fabrication', 25 );
+
 /**
  * 2026-11-17 (Kim, final feedback): I&E naming in stored titles (pages, menu items), and the five seeded
  * test job postings removed until real postings are supplied.
