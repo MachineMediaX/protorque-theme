@@ -3,15 +3,20 @@
  * Per-post SEO fields without a plugin: _pt_seo_title overrides the <title>, _pt_meta_description (or the excerpt on posts) becomes the meta description.
  * Set per post in Custom Fields, or by a content migration.
  */
-add_filter( 'pre_get_document_title', function ( $title ) {
+function pt_seo_title( $title ) {
 	if ( is_singular() ) {
 		$t = get_post_meta( get_queried_object_id(), '_pt_seo_title', true );
 		if ( $t ) {
-			return $t . ' | ProTorque';
+			return $t; // exactly as written, matching the title tags on the live site (no site-name suffix)
 		}
 	}
 	return $title;
-} );
+}
+add_filter( 'pre_get_document_title', 'pt_seo_title', 99 );
+// Yoast, when active, builds its own title and ignores the field above; make it use the field too.
+add_filter( 'wpseo_title', 'pt_seo_title', 99 );
+add_filter( 'wpseo_opengraph_title', 'pt_seo_title', 99 );
+add_filter( 'wpseo_twitter_title', 'pt_seo_title', 99 );
 add_action( 'wp_head', function () {
 	if ( ! is_singular() ) {
 		return;
