@@ -450,6 +450,20 @@ function pt_legacy_redirects(): array {
 		'/portfolio/crt-nubbin'                                  => $eq . 'crt-nubbin/',
 		'/portfolio/pipe-roller'                                 => $eq . 'pipe-roller/',
 		'/portfolio/protorque-vacuum-drift'                      => $eq . 'vacuum-drift-system/',
+		// Carried over from the old site's Redirection plugin (Dec 7, 2026)
+		'/portfolio/drill-pipe-swivel'                           => $drl,
+		'/portfolio/td-pilot'                                    => $drl,
+		'/portfolio/computer-analyzedtorque-monitoring'          => $trs . 'catm-for-power-tongs/',
+		'/portfolio/casing-cleaning-thread-inspection-services'  => $trs . 'tubular-thread-cleaning-and-inspection/',
+		'/volant-casing-running-tool'                            => $trs . 'casing-running-and-power-tong-services/',
+		'/conventional-casing-running-services'                  => $trs . 'casing-running-and-power-tong-services/',
+		'/casing-services'                                       => $trs . 'tubular-thread-cleaning-and-inspection/',
+		'/inspection-services'                                   => $trs . 'tubular-thread-cleaning-and-inspection/',
+		'/computer-torque-monitoring'                            => $trs . 'catm-for-power-tongs/',
+		'/torque-tension-sub'                                    => $drl . 'real-time-drilling-data/',
+		'/iron-roughneck-torque-tester-irtt'                     => $drl . 'iron-roughneck-torque-testing/',
+		'/wp-content/uploads/2024/03/ProTorque-Midstream.pdf'    => '/midstream-services/',
+		'/wp-content/uploads/2023/02/PT-Midstream-Sell-Sheet_V2-1.pdf' => '/midstream-services/',
 	];
 }
 add_action( 'template_redirect', function () {
