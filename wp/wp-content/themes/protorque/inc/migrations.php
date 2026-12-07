@@ -533,6 +533,18 @@ add_action( 'init', function () {
 	pt_migration_mark( 'jobs-no-pay' );
 }, 31 );
 
+/** 2026-12-07 (Kim): Thread Cop is a Hybrid Energy Services posting, so it comes off the ProTorque site (moved to trash). */
+add_action( 'init', function () {
+	if ( wp_installing() || pt_migration_done( 'jobs-remove-thread-cop' ) ) {
+		return;
+	}
+	$job = get_page_by_path( 'thread-cop', OBJECT, 'pt_job' );
+	if ( $job ) {
+		wp_trash_post( $job->ID );
+	}
+	pt_migration_mark( 'jobs-remove-thread-cop' );
+}, 32 );
+
 /** 2026-12-07 (launch): once the site answers on ptenergy.com, let search engines index it (the dev address stays noindex). */
 add_action( 'init', function () {
 	if ( wp_installing() || pt_migration_done( 'launch-indexing' ) ) {
@@ -642,6 +654,7 @@ function pt_legacy_redirects(): array {
 		'/privacy'                                               => '/privacy-policy/',
 		'/privacy-2'                                             => '/privacy-policy/',
 		'/privacy-policy-2'                                      => '/privacy-policy/',
+		'/careers/jobs/thread-cop'                               => '/careers/',
 		'/portfolio'                                             => '/news/',
 		'/portfolio-category/news'                               => '/news/',
 		'/portfolio-category/products'                           => $eq,
