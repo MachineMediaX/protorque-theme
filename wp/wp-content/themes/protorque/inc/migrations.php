@@ -491,6 +491,33 @@ add_action( 'init', function () {
 	pt_migration_mark( 'privacy-slug' );
 }, 29 );
 
+/** 2026-12-07 (Shane): contact form routes by country. Canada PTCT.Sales, USA PTE.Sales, Colombia PTESAS.Sales. */
+add_action( 'init', function () {
+	if ( wp_installing() || pt_migration_done( 'contact-country-routing' ) || ! class_exists( 'WPCF7_ContactForm' ) ) {
+		return;
+	}
+	$ids = get_posts( [ 'post_type' => 'wpcf7_contact_form', 'title' => 'Main Contact Form', 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids' ] );
+	$cf  = $ids ? WPCF7_ContactForm::get_instance( $ids[0] ) : null;
+	if ( ! $cf ) {
+		return;
+	}
+	$props = $cf->get_properties();
+	if ( strpos( $props['form'], 'your-country' ) === false ) {
+		$field = '<label class="wide">Country* [select* your-country first_as_label "Select" "Canada|PTCT.Sales@ptenergy.com" "USA|PTE.Sales@ptenergy.com" "Colombia|PTESAS.Sales@ptenergy.com"]</label>';
+		$props['form'] = preg_replace( '#(<label[^>]*>Phone[^<]*</label>)#', "$1\n" . $field, $props['form'], 1, $n );
+		if ( ! $n ) {
+			$props['form'] = preg_replace( '#(<label class="wide">Email)#', $field . "\n$1", $props['form'], 1 );
+		}
+	}
+	$props['mail']['recipient'] = '[your-country]';
+	if ( strpos( $props['mail']['body'], 'your-country' ) === false ) {
+		$props['mail']['body'] = preg_replace( '#(Company: \[your-company\])#', "$1\nCountry: [_raw_your-country]", $props['mail']['body'], 1 );
+	}
+	$cf->set_properties( $props );
+	$cf->save();
+	pt_migration_mark( 'contact-country-routing' );
+}, 30 );
+
 /** 2026-12-07 (launch): once the site answers on ptenergy.com, let search engines index it (the dev address stays noindex). */
 add_action( 'init', function () {
 	if ( wp_installing() || pt_migration_done( 'launch-indexing' ) ) {
