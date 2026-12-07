@@ -2,7 +2,7 @@
 /**
  * ProTorque theme bootstrap.
  */
-define( 'PT_VERSION', '0.4.26' );
+define( 'PT_VERSION', '0.4.27' );
 require_once get_template_directory() . '/inc/nav.php';
 require_once get_template_directory() . '/inc/sections.php';
 require_once get_template_directory() . '/inc/equipment.php';
