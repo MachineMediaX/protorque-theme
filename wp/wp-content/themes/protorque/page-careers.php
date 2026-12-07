@@ -13,7 +13,7 @@ foreach ( $secs as $s ) {
 	if ( $s['kind'] === 'jobs' ) { $jobsS = $s; }
 	if ( $s['kind'] === 'cta' ) { $cta = $s; }
 }
-$jobs = get_posts( [ 'post_type' => 'pt_job', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'date', 'order' => 'DESC' ] );
+$jobs = get_posts( [ 'post_type' => 'pt_job', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => [ 'menu_order' => 'DESC', 'date' => 'DESC' ] ] );
 get_header();
 ?>
 <main id="main" class="pt-content pt-careers">
@@ -63,7 +63,7 @@ get_header();
 			<div class="pt-jobs__list">
 				<?php foreach ( $jobs as $j ) :
 					$m = function ( $k ) use ( $j ) { return get_post_meta( $j->ID, '_pt_job_' . $k, true ); };
-					$meta = array_filter( [ $m( 'discipline' ), $m( 'employment_type' ), trim( $m( 'city' ) . ( $m( 'region' ) ? ', ' . $m( 'region' ) : '' ) ), $m( 'country' ) ] );
+					$meta = array_filter( [ trim( $m( 'city' ) . ( $m( 'region' ) ? ', ' . $m( 'region' ) : '' ) ), $m( 'employment_type' ), $m( 'pay' ) ] );
 					$email = $m( 'apply_email' ) ?: 'careers@ptenergy.com';
 					?>
 				<details class="pt-job" id="job-<?php echo (int) $j->ID; ?>">
@@ -76,7 +76,10 @@ get_header();
 					</summary>
 					<div class="pt-job__body">
 						<?php echo wp_kses_post( apply_filters( 'the_content', $j->post_content ) ); ?>
-						<a class="pt-btn pt-job__apply" href="#apply" data-position="<?php echo esc_attr( get_the_title( $j ) ); ?>">Apply</a>
+						<p class="pt-job__actions">
+							<a class="pt-btn pt-job__apply" href="#apply" data-position="<?php echo esc_attr( get_the_title( $j ) ); ?>">Apply Now</a>
+							<?php if ( $m( 'indeed_url' ) ) : ?><a class="pt-job__indeed" href="<?php echo esc_url( $m( 'indeed_url' ) ); ?>" target="_blank" rel="noopener">Or Apply on Indeed</a><?php endif; ?>
+						</p>
 					</div>
 				</details>
 				<?php endforeach; ?>

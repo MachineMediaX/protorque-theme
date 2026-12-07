@@ -26,7 +26,7 @@ add_action( 'init', function () {
 		'supports'     => [ 'title', 'editor', 'revisions' ],
 		'show_in_rest' => true,
 	] );
-	foreach ( [ 'country', 'region', 'city', 'discipline', 'employment_type', 'closing_date', 'apply_email' ] as $f ) {
+	foreach ( [ 'country', 'region', 'city', 'discipline', 'employment_type', 'pay', 'closing_date', 'apply_email', 'indeed_url' ] as $f ) {
 		register_post_meta( 'pt_job', '_pt_job_' . $f, [ 'type' => 'string', 'single' => true, 'show_in_rest' => true, 'auth_callback' => function () { return current_user_can( 'edit_posts' ); } ] );
 	}
 } );
@@ -34,7 +34,7 @@ add_action( 'init', function () {
 add_action( 'add_meta_boxes', function () {
 	add_meta_box( 'pt_job_details', 'Job details', function ( $post ) {
 		wp_nonce_field( 'pt_job_details', 'pt_job_nonce' );
-		$fields = [ 'country' => 'Country', 'region' => 'Province / State', 'city' => 'City', 'discipline' => 'Discipline', 'employment_type' => 'Employment type', 'closing_date' => 'Closing date (YYYY-MM-DD)', 'apply_email' => 'Apply-to email' ];
+		$fields = [ 'country' => 'Country', 'region' => 'Province / State', 'city' => 'City', 'discipline' => 'Discipline', 'employment_type' => 'Employment type', 'pay' => 'Pay (e.g. $70,000 to $100,000 a year)', 'closing_date' => 'Closing date (YYYY-MM-DD)', 'apply_email' => 'Apply-to email', 'indeed_url' => 'Indeed posting URL (optional second way to apply)' ];
 		foreach ( $fields as $k => $label ) {
 			$v = get_post_meta( $post->ID, '_pt_job_' . $k, true );
 			echo '<p><label><strong>' . esc_html( $label ) . '</strong><br><input type="text" class="widefat" name="pt_job[' . esc_attr( $k ) . ']" value="' . esc_attr( $v ) . '"></label></p>';
@@ -47,7 +47,7 @@ add_action( 'save_post_pt_job', function ( $post_id ) {
 		return;
 	}
 	foreach ( (array) ( $_POST['pt_job'] ?? [] ) as $k => $v ) {
-		update_post_meta( $post_id, '_pt_job_' . sanitize_key( $k ), sanitize_text_field( wp_unslash( $v ) ) );
+		update_post_meta( $post_id, '_pt_job_' . sanitize_key( $k ), $k === 'indeed_url' ? esc_url_raw( wp_unslash( $v ) ) : sanitize_text_field( wp_unslash( $v ) ) );
 	}
 } );
 

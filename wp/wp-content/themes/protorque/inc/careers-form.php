@@ -1,8 +1,8 @@
 <?php
 /**
  * Careers application forms: Canada, USA (English), USA (Español).
- * Rebuilt from the live ptenergy.com Elementor forms (exported Oct 27, 2026) so the field set, required fields and
- * email routing match. Rendered and handled by the theme, no form plugin. Submissions are emailed and also stored as a
+ * Dec 7, 2026: replaced the long PDF-style form with contact details, resume and cover letter, and five questions
+ * (careers briefing, Kim Dec 1 and 2). Email routing unchanged. Rendered and handled by the theme, no form plugin. Submissions are emailed and also stored as a
  * private "Application" post so nothing is lost if mail fails. Spam control: honeypot, a minimum fill time, and the
  * required-field count the live form already relies on.
  */
@@ -19,113 +19,56 @@ function pt_careers_recipients( $region, $midstream ) {
 }
 
 /**
- * Field spec. Each row: [ type, label, required, options ] or [ 'h', heading ] / [ 'p', text ].
- * Types: text, tel, email, number, date, textarea, radio, checkbox, select.
+ * Field spec (Dec 7, 2026 careers briefing): contact details, resume and cover letter, five questions.
+ * Each row: [ type, label, required, options, width, key ] or [ 'h', heading ]. Types: text, tel, email, radio, checkbox, select, file.
+ * The key names the answer for the submission email.
  */
 function pt_careers_spec( $lang = 'en' ) {
-	$yn = $lang === 'es' ? [ 'Sí', 'No' ] : [ 'Yes', 'No' ];
-	$emp = function ( $req, $lang ) {
-		$l = $lang === 'es' ? [ 'Fechas de empleo', 'Teléfono de la empresa', 'De (mes/año)', 'A (mes/año)', 'Dirección', 'Nombre del supervisor', 'Número de teléfono del supervisor', 'Título profesional', 'Sueldo/Salario Inicio', 'Sueldo/Salario Fin', 'Trabajo realizado', 'Motivo de salida' ]
-		                   : [ 'Company Name', 'Company Phone', 'Employed From', 'Employed To', 'Work Address', 'Supervisor Name', 'Supervisor Phone', 'Job Title', 'Starting Wage/Salary', 'Ending Wage/Salary', 'Work Performed', 'Reason for Leaving' ];
-		$t = [ 'text', 'tel', 'month', 'month', 'text', 'text', 'tel', 'text', 'text', 'text', 'textarea', 'text' ];
-		$out = [];
-		foreach ( $l as $i => $label ) {
-			$out[] = [ $t[ $i ], $label, $req && $i !== 3 ? 1 : 0, null, in_array( $i, [ 4, 7, 10, 11 ], true ) ? 'wide' : '' ]; // Employed To optional (USA live form), current job
-		}
-		return $out;
-	};
-	$edu = function ( $req, $lang ) {
-		$l = $lang === 'es' ? [ 'Nombre de la escuela a la que asistió', 'Curso de estudio', 'Años completados', 'Diploma/título' ] : [ 'School Name', 'Course of Study', 'Years Completed', 'Diploma/Degree' ];
-		return [ [ 'text', $l[0], $req, null, 'half' ], [ 'text', $l[1], 0, null, 'half' ], [ 'text', $l[2], $req, null, 'half' ], [ 'text', $l[3], $req, null, 'half' ] ];
-	};
-	$ref = function ( $req, $lang ) {
-		$l = $lang === 'es' ? [ 'Nombre', 'Número de teléfono', '¿Dónde él o ella supervisó su trabajo?' ] : [ 'Name', 'Phone Number', 'Where did he/she supervise your work?' ];
-		return [ [ 'text', $l[0], $req, null, 'half' ], [ 'tel', $l[1], $req, null, 'half' ], [ 'text', $l[2], $req, null, 'wide' ] ];
-	};
-
-	if ( $lang === 'es' ) {
-		return array_merge( [
-			[ 'select', 'Puesto (s) Solicitado (s)', 1, 'positions', 'half' ],
-			[ 'radio', '¿Estás postulando a la División Midstream?', 1, [ 'No', 'Sí' ], 'half', 'midstream' ],
-			[ 'checkbox', '¿Cómo supo de nosotros?', 0, [ 'Publicidad', 'Agencia de empleo', 'A través de un amigo', 'A través de un familiar', 'Walk-In', 'Otro' ], 'wide' ],
-			[ 'h', 'Información Personal' ],
-			[ 'text', 'Apellido', 1, null, 'half' ], [ 'text', 'Nombre', 1, null, 'half' ], [ 'text', '2nd Nombre (Inicial)', 0, null, 'third' ],
-			[ 'text', 'Calle', 1, null, 'wide' ], [ 'text', 'Ciudad', 1, null, 'half' ], [ 'text', 'Estado', 1, null, 'third' ], [ 'text', 'País', 1, null, 'third' ], [ 'text', 'Código Postal', 1, null, 'third' ],
-			[ 'p', '¿Cuánto tiempo ha vivido en este domicilio?' ],
-			[ 'number', 'Años', 1, null, 'third' ], [ 'number', 'Meses', 1, null, 'third' ],
-			[ 'h', 'Números de teléfono' ],
-			[ 'tel', 'Residencial', 1, null, 'third' ], [ 'tel', 'Trabajo', 0, null, 'third' ], [ 'tel', 'Celular', 0, null, 'third' ],
-			[ 'radio', '¿Podemos contactarlo a su trabajo?', 1, $yn, 'half' ], [ 'email', 'Correo Electrónico', 1, null, 'half' ],
-			[ 'radio', '¿Tiene amigos o familiares que trabajen en ProTorque?', 1, $yn, 'half' ], [ 'text', 'Si la respuesta es “Sí”, por favor incluya el nombre de la persona y su relación con esa persona', 0, null, 'half' ],
-			[ 'radio', '¿Alguna vez ha llenado una aplicación para ProTorque?', 1, $yn, 'half' ], [ 'text', 'Si la respuesta es “Sí” por favor anote con cuál operación y la fecha aproximada.', 0, null, 'half' ],
-			[ 'radio', 'Debido a la naturaleza del negocio de ProTorque, a veces se nos exige completar una prueba de drogas previa al acceso. ¿Está dispuesto a realizar y aprobar una prueba de drogas previa al empleo o al acceso?', 1, $yn, 'wide' ],
-			[ 'radio', '¿Está dispuesto a pasar largos periodos de tiempo fuera de casa?', 1, $yn, 'half' ],
-			[ 'radio', '¿Puede levantar hasta 50 libras durante el día?', 1, $yn, 'half' ],
-			[ 'radio', '¿Está trabajando actualmente?', 1, $yn, 'third' ], [ 'text', '¿Sí la respuesta es sí, dónde?', 0, null, 'third' ], [ 'radio', 'En caso afirmativo, ¿podemos comunicarnos con su empleador actual?', 0, $yn, 'third' ],
-			[ 'date', '¿En qué fecha podría empezar a trabajar?', 1, null, 'half' ],
-			[ 'radio', '¿Tiene un medio de transporte confiable hacia y desde el trabajo?', 1, $yn, 'half' ],
-			[ 'radio', '¿Tiene una licencia de conducir válida de Texas? ¿CDL?', 1, $yn, 'half' ],
-			[ 'radio', '¿Alguna vez le han suspendido la licencia? Una licencia suspendida no lo hace automáticamente inelegible para trabajar en ProTorque.', 1, $yn, 'half' ],
-			[ 'textarea', 'En caso afirmativo explicar:', 0, null, 'wide' ],
-			[ 'radio', '¿Ha tenido algún accidente automovilístico en los últimos 3 años?', 1, $yn, 'half' ], [ 'number', 'Si es así, ¿cuántos?', 0, null, 'third' ],
-			[ 'radio', '¿Ha sido condenado por un delito grave en los últimos siete (7) años? En caso afirmativo, explique en la entrevista. (Indicar que sí no lo eliminará automática ni necesariamente de la consideración para el empleo)', 1, $yn, 'wide' ],
-			[ 'h', 'Educación' ], [ 'p', 'Escuela secundaria' ] ], $edu( 1, 'es' ), [ [ 'p', 'Licenciatura, Universidad, Negocios / Comercio / Escuela Profesional' ] ], $edu( 0, 'es' ), [ [ 'p', 'Graduado / Profesional' ] ], $edu( 0, 'es' ), [ [ 'p', 'Otra (especificar)' ] ], $edu( 0, 'es' ), [
-			[ 'h', 'Información Adicional' ],
-			[ 'textarea', 'Resuma las habilidades y cualificaciones especiales relacionadas con el trabajo que considere que pueden ser útiles para considerar su solicitud.', 0, null, 'wide' ],
-			[ 'file', 'Currículum (opcional, PDF o Word)', 0, null, 'wide' ],
-			[ 'h', 'Experiencia Laboral' ],
-			[ 'p', 'Comience con su trabajo actual o más reciente. Incluya cualquier asignación de servicio militar o actividad voluntaria relacionada con el trabajo. Por favor NO indique "Ver currículum". La solicitud debe completarse en su totalidad. Las solicitudes incompletas no serán consideradas para el empleo.' ],
-			[ 'p', 'Empleador más reciente' ] ], $emp( 1, 'es' ), [ [ 'p', 'Empleador anterior' ] ], $emp( 0, 'es' ), [ [ 'p', 'Empleador anterior' ] ], $emp( 0, 'es' ), [ [ 'p', 'Empleador anterior' ] ], $emp( 0, 'es' ), [ [ 'p', 'Empleador anterior' ] ], $emp( 0, 'es' ), [
-			[ 'h', 'Referencias Profesionales' ],
-			[ 'p', 'Enumere un mínimo de tres referencias profesionales de personas a quienes informó y que no estén relacionadas con usted.' ],
-			[ 'p', 'Referencia 1' ] ], $ref( 1, 'es' ), [ [ 'p', 'Referencia 2' ] ], $ref( 1, 'es' ), [ [ 'p', 'Referencia 3' ] ], $ref( 0, 'es' ) );
+	$es = $lang === 'es';
+	$us = $lang !== 'en';
+	$t  = function ( $en, $sp ) use ( $es ) { return $es ? $sp : $en; };
+	$locs = $us
+		? [ 'Midland, TX', $t( 'Midstream division (Permian Basin and New Mexico)', 'División Midstream (Cuenca Pérmica y Nuevo México)' ), $t( 'Either', 'Cualquiera' ) ]
+		: [ 'Red Deer', 'Grande Prairie', 'Either' ];
+	$exp = [ $t( 'None', 'Ninguna' ), $t( 'Less than 1 year', 'Menos de 1 año' ), $t( '1 to 3 years', '1 a 3 años' ), $t( '3 to 5 years', '3 a 5 años' ), $t( 'More than 5 years', 'Más de 5 años' ) ];
+	$yn  = [ $t( 'Yes', 'Sí' ), 'No' ];
+	$rows = [
+		[ 'h', $t( 'Contact Details', 'Datos de Contacto' ) ],
+		[ 'text', $t( 'First Name', 'Nombre' ), 1, null, 'half', 'first' ],
+		[ 'text', $t( 'Last Name', 'Apellido' ), 1, null, 'half', 'last' ],
+		[ 'email', $t( 'Email', 'Correo electrónico' ), 1, null, 'half', 'email' ],
+		[ 'tel', $t( 'Phone', 'Teléfono' ), 1, null, 'half', 'phone' ],
+		[ 'h', $t( 'Resume and Cover Letter', 'Currículum y Carta de Presentación' ) ],
+		[ 'file', $t( 'Resume (PDF or Word)', 'Currículum (PDF o Word)' ), 1, null, 'half', 'resume' ],
+		[ 'file', $t( 'Cover letter (optional, PDF or Word)', 'Carta de presentación (opcional, PDF o Word)' ), 0, null, 'half', 'cover' ],
+		[ 'h', $t( 'About You', 'Sobre Usted' ) ],
+		[ 'select', $t( 'Which position are you applying for?', '¿A qué puesto se postula?' ), 1, 'positions', 'half', 'position' ],
+		[ 'radio', $t( 'Preferred location', 'Ubicación preferida' ), 1, $locs, 'half', 'location' ],
+		[ 'radio', $t( 'Oil and gas experience', 'Experiencia en petróleo y gas' ), 1, $exp, 'wide', 'experience' ],
+	];
+	if ( $us ) {
+		$rows[] = [ 'text', $t( 'Which safety certifications do you hold?', '¿Qué certificaciones de seguridad tiene?' ), 0, null, 'wide', 'certs' ];
+	} else {
+		$rows[] = [ 'checkbox', 'Which safety certifications do you hold?', 0, [ 'H2S Alive', 'Standard First Aid', 'CSO', 'WHMIS', 'TDG', 'Other' ], 'wide', 'certs' ];
 	}
+	$rows[] = [ 'radio', $t( 'If you do not hold them, are you willing to obtain them?', 'Si no las tiene, ¿está dispuesto a obtenerlas?' ), 1, $yn, 'half', 'willing' ];
+	$rows[] = [ 'text', $t( 'Do you know anyone at ProTorque? If yes, who?', '¿Conoce a alguien en ProTorque? Si es así, ¿a quién?' ), 0, null, 'half', 'referral' ];
+	return $rows;
+}
 
-	$us = $lang === 'us';
-	return array_merge( [
-		[ 'select', 'Position Applied For', 1, 'positions', 'half' ] ],
-		$us ? [ [ 'radio', 'Applying for Midstream Division?', 1, [ 'No', 'Yes' ], 'half', 'midstream' ] ] : [],
-		[ [ 'checkbox', 'How did you learn about us?', 0, [ 'Advertisement', 'Employment Agency', 'Friend', 'Relative', 'Walk-In', 'Other' ], 'wide' ],
-		[ 'h', 'Personal Information' ],
-		[ 'text', 'Last Name', 1, null, 'half' ], [ 'text', 'First Name', 1, null, 'half' ], [ 'text', 'Middle Initial', 0, null, 'third' ],
-		[ 'text', 'Street Address', 1, null, 'wide' ], [ 'text', 'City', 1, null, 'half' ],
-		[ 'text', $us ? 'State' : 'Province', 1, null, 'third' ], [ 'text', 'Country', 1, null, 'third' ], [ 'text', $us ? 'Zip Code' : 'Postal Code', 1, null, 'third' ],
-		[ 'p', 'How long have you lived at this address?' ],
-		[ 'number', 'Years', 1, null, 'third' ], [ 'number', 'Months', 1, null, 'third' ],
-		[ 'h', 'Telephone Numbers' ],
-		[ 'tel', 'Home', 1, null, 'third' ], [ 'tel', 'Work', 0, null, 'third' ], [ 'tel', 'Cellphone', 0, null, 'third' ],
-		[ 'radio', 'May we contact you at work?', 1, $yn, 'half' ], [ 'email', 'Email Address', 1, null, 'half' ],
-		[ 'radio', 'Do you have any friends or relatives that work at ProTorque?', 1, $yn, 'half' ], [ 'text', 'If yes, please state their name(s) and relationship to you', 0, null, 'half' ],
-		[ 'radio', 'Have you ever filed an Application with ProTorque before?', 1, $yn, 'half' ], [ 'text', 'If yes, please note with which Operation and approximate date', 0, null, 'half' ],
-		[ 'radio', 'Due to the nature of ProTorque business, we are sometimes required to complete a pre-access drug test. Are you willing to take and pass a pre-employment/pre-access drug test?', 1, $yn, 'wide' ],
-		[ 'radio', 'Are you willing to spend extended periods of time away from home?', 1, $yn, 'half' ],
-		[ 'radio', 'Are you able to lift up to 50 lbs throughout the day?', 1, $yn, 'half' ],
-		[ 'radio', 'Are you currently employed?', 1, $yn, 'third' ], [ 'text', 'If yes, where are you currently employed?', 0, null, 'third' ], [ 'radio', 'If yes, may we contact your current employer?', 0, $yn, 'third' ],
-		[ 'date', 'On what date would you be able to begin work?', 1, null, 'half' ],
-		[ 'radio', 'Do you have a dependable means of transportation to and from work?', 1, $yn, 'half' ] ],
-		$us ? [ [ 'radio', 'Do you have a valid Texas driver’s license? CDL?', 1, $yn, 'half' ] ]
-		    : [ [ 'radio', 'Do you have a valid driver’s license?', 1, $yn, 'half' ], [ 'text', 'What class is your driver’s license?', 0, null, 'third' ] ],
-		[ [ 'radio', 'Has your license ever been suspended? A suspended license does not automatically make you ineligible for employment with ProTorque.', 1, $yn, 'half' ],
-		[ 'textarea', 'If your license has ever been suspended, please explain:', 0, null, 'wide' ],
-		[ 'radio', 'Have you had any motor vehicle accidents in the past 3 years?', 1, $yn, 'half' ], [ 'number', 'If yes, how many?', 0, null, 'third' ],
-		[ 'radio', 'Have you been convicted of a felony within the past seven (7) years? If yes, explain at interview. (Indicating yes will not automatically or necessarily eliminate you from consideration for employment)', 1, $yn, 'wide' ],
-		[ 'h', 'Education' ], [ 'p', 'High School' ] ], $edu( 1, 'en' ), [ [ 'p', 'Undergraduate College, Business / Trade / Professional School' ] ], $edu( 0, 'en' ), [ [ 'p', 'Graduate / Professional' ] ], $edu( 0, 'en' ), [ [ 'p', 'Other (Please Specify)' ] ], $edu( 0, 'en' ), [
-		[ 'h', 'Additional Information' ],
-		[ 'textarea', 'Summarize special job related skills and qualifications you feel may be helpful to us in considering your application.', 0, null, 'wide' ],
-		[ 'file', 'Resume (optional, PDF or Word)', 0, null, 'wide' ],
-		[ 'h', 'Employment Experience' ],
-		[ 'p', 'Please begin with your present or most recent job. Include any job-related military service assignments or volunteer activities. Please DO NOT state “See Resume”. The Application must be completed in its entirety. Incomplete Applications will not be considered for employment.' ],
-		[ 'p', 'Most Recent Employer' ] ], $emp( 1, 'en' ), [ [ 'p', 'Previous Employer' ] ], $emp( 0, 'en' ), [ [ 'p', 'Previous Employer' ] ], $emp( 0, 'en' ), [ [ 'p', 'Previous Employer' ] ], $emp( 0, 'en' ), [ [ 'p', 'Previous Employer' ] ], $emp( 0, 'en' ), [
-		[ 'h', 'Professional References' ],
-		[ 'p', 'Please list a minimum of three professional references of individuals to whom you reported and who are not related to you.' ],
-		[ 'p', 'Reference 1' ] ], $ref( 1, 'en' ), [ [ 'p', 'Reference 2' ] ], $ref( 1, 'en' ), [ [ 'p', 'Reference 3' ] ], $ref( 0, 'en' ) );
+/** Labels for the submission email, by answer key. */
+function pt_careers_email_labels( $lang ) {
+	if ( $lang === 'es' ) {
+		return [ 'position' => 'Puesto', 'location' => 'Ubicación preferida', 'experience' => 'Experiencia en petróleo y gas', 'certs' => 'Certificaciones de seguridad', 'willing' => 'Dispuesto a obtenerlas', 'referral' => 'Conoce a alguien en ProTorque' ];
+	}
+	return [ 'position' => 'Position', 'location' => 'Preferred location', 'experience' => 'Oil and gas experience', 'certs' => 'Safety certifications', 'willing' => 'Willing to obtain certifications', 'referral' => 'Knows someone at ProTorque' ];
 }
 
 function pt_careers_forms() {
 	return [
-		'ca' => [ 'lang' => 'en', 'tab' => 'Canada', 'title' => 'Application for Employment: Canada', 'note' => 'Fields marked * are mandatory. Do not apply if you are outside Canada or the USA.', 'submit' => 'Submit Application', 'success' => 'Your application was received. Thank you.', 'general' => 'General application' ],
-		'us' => [ 'lang' => 'us', 'tab' => 'USA', 'title' => 'Application for Employment: USA', 'note' => 'Fields marked * are mandatory. Do not apply if you are outside Canada or the USA.', 'submit' => 'Submit Application', 'success' => 'Your application was received. Thank you.', 'general' => 'General application' ],
-		'es' => [ 'lang' => 'es', 'tab' => 'USA (Español)', 'title' => 'Solicitud de Empleo: USA', 'note' => 'Los campos marcados con * son obligatorios. No presente su solicitud si se encuentra fuera de Canadá o los Estados Unidos.', 'submit' => 'Mande su solicitud', 'success' => 'Su solicitud fue recibida. Gracias.', 'general' => 'Solicitud general' ],
+		'ca' => [ 'lang' => 'en', 'tab' => 'Canada', 'title' => 'Application for Employment: Canada', 'note' => 'Fields marked * are required. It takes about two minutes.', 'submit' => 'Submit Application', 'success' => 'Your application was received. Thank you.', 'general' => 'General application' ],
+		'us' => [ 'lang' => 'us', 'tab' => 'USA', 'title' => 'Application for Employment: USA', 'note' => 'Fields marked * are required. It takes about two minutes.', 'submit' => 'Submit Application', 'success' => 'Your application was received. Thank you.', 'general' => 'General application' ],
+		'es' => [ 'lang' => 'es', 'tab' => 'USA (Español)', 'title' => 'Solicitud de Empleo: USA', 'note' => 'Los campos marcados con * son obligatorios. Toma unos dos minutos.', 'submit' => 'Mande su solicitud', 'success' => 'Su solicitud fue recibida. Gracias.', 'general' => 'Solicitud general' ],
 	];
 }
 
@@ -204,7 +147,7 @@ function pt_careers_render() {
 					} elseif ( $type === 'textarea' ) {
 						echo '<label for="' . esc_attr( $id ) . '">' . $label . '</label><textarea id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" rows="4"' . ( $req ? ' required' : '' ) . '></textarea>';
 					} elseif ( $type === 'file' ) {
-						echo '<label for="' . esc_attr( $id ) . '">' . $label . '</label><input type="file" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" accept=".pdf,.doc,.docx">';
+						echo '<label for="' . esc_attr( $id ) . '">' . $label . '</label><input type="file" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" accept=".pdf,.doc,.docx"' . ( $req ? ' required' : '' ) . '>';
 					} else {
 						echo '<label for="' . esc_attr( $id ) . '">' . $label . '</label><input type="' . esc_attr( $type ) . '" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '"' . ( $req ? ' required' : '' ) . ( $type === 'number' ? ' min="0"' : '' ) . '>';
 					}
@@ -237,78 +180,79 @@ function pt_careers_handle() {
 		wp_safe_redirect( add_query_arg( 'region', $region, $back ) . '#apply' );
 		exit;
 	};
-	// Spam: honeypot filled, or submitted in under 20 seconds.
-	if ( ! empty( $_POST['website'] ) || ( time() - (int) ( $_POST['ts'] ?? 0 ) ) < 20 ) {
+	// Spam: honeypot filled, or submitted in under 8 seconds.
+	if ( ! empty( $_POST['website'] ) || ( time() - (int) ( $_POST['ts'] ?? 0 ) ) < 8 ) {
 		wp_safe_redirect( add_query_arg( [ 'applied' => 'ok', 'region' => $region ], $back ) . '#apply' );
 		exit;
 	}
 	$f    = $forms[ $region ];
 	$spec = pt_careers_spec( $f['lang'] );
 	$es   = $f['lang'] === 'es';
-	$rows = [];
+	$ans  = [];
 	$missing = [];
-	$email = '';
-	$midstream = false;
-	$name = [];
+	$files = [];
 	foreach ( $spec as $i => $row ) {
 		$type = $row[0];
-		if ( $type === 'h' || $type === 'p' ) { $rows[] = [ 'section', $row[1] ]; continue; }
-		$n = pt_careers_field_name( $i );
+		if ( $type === 'h' || $type === 'p' ) { continue; }
+		$n   = pt_careers_field_name( $i );
+		$key = $row[5] ?? $n;
+		if ( $type === 'file' ) {
+			$files[ $key ] = [ $n, ! empty( $row[2] ), $row[1] ];
+			if ( ! empty( $row[2] ) && empty( $_FILES[ $n ]['name'] ) ) { $missing[] = $row[1]; }
+			continue;
+		}
 		$v = $_POST[ $n ] ?? '';
-		$v = is_array( $v ) ? implode( ', ', array_map( 'sanitize_text_field', wp_unslash( $v ) ) ) : ( $type === 'textarea' ? sanitize_textarea_field( wp_unslash( $v ) ) : sanitize_text_field( wp_unslash( $v ) ) );
-		if ( $type === 'file' ) { $v = ''; }
-		if ( ! empty( $row[2] ) && $v === '' && $type !== 'file' ) { $missing[] = $row[1]; }
-		if ( $type === 'email' ) { $email = is_email( $v ) ? $v : ''; if ( ! $email && ! empty( $row[2] ) ) { $missing[] = $row[1]; } }
-		if ( ( $row[5] ?? '' ) === 'midstream' ) { $midstream = in_array( $v, [ 'Yes', 'Sí' ], true ); }
-		if ( in_array( $row[1], [ 'First Name', 'Last Name', 'Nombre', 'Apellido' ], true ) ) { $name[ $row[1] ] = $v; }
-		$rows[] = [ $row[1], $v ];
+		$v = is_array( $v ) ? implode( ', ', array_map( 'sanitize_text_field', wp_unslash( $v ) ) ) : sanitize_text_field( wp_unslash( $v ) );
+		if ( $type === 'email' ) { $v = is_email( $v ) ? $v : ''; }
+		if ( ! empty( $row[2] ) && $v === '' ) { $missing[] = $row[1]; }
+		$ans[ $key ] = $v;
 	}
 	if ( $missing ) {
-		$fail( ( $es ? 'Faltan campos obligatorios: ' : 'Required fields are missing: ' ) . implode( ', ', array_slice( array_unique( $missing ), 0, 8 ) ) . ( count( $missing ) > 8 ? '…' : '' ) );
+		$fail( ( $es ? 'Faltan campos obligatorios: ' : 'Required fields are missing: ' ) . implode( ', ', array_unique( $missing ) ) );
 	}
-	// Optional resume.
+	// Resume (required) and cover letter (optional).
 	$attach = [];
-	$fileIdx = null;
-	foreach ( $spec as $i => $row ) { if ( $row[0] === 'file' ) { $fileIdx = $i; } }
-	$fn = $fileIdx !== null ? pt_careers_field_name( $fileIdx ) : null;
-	if ( $fn && ! empty( $_FILES[ $fn ]['name'] ) ) {
+	$ok     = [ 'pdf' => 'application/pdf', 'doc' => 'application/msword', 'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ];
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	foreach ( $files as $key => [ $fn, $req, $label ] ) {
+		if ( empty( $_FILES[ $fn ]['name'] ) ) { continue; }
 		$file = $_FILES[ $fn ];
-		$ok   = [ 'pdf' => 'application/pdf', 'doc' => 'application/msword', 'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ];
 		$chk  = wp_check_filetype_and_ext( $file['tmp_name'], $file['name'], $ok );
 		if ( $file['error'] || $file['size'] > 10 * 1024 * 1024 || empty( $chk['ext'] ) || ! isset( $ok[ $chk['ext'] ] ) ) {
-			$fail( $es ? 'El currículum debe ser PDF o Word y pesar menos de 10 MB.' : 'The resume must be a PDF or Word file under 10 MB.' );
+			$fail( $es ? $label . ': debe ser PDF o Word y pesar menos de 10 MB.' : $label . ': must be a PDF or Word file under 10 MB.' );
 		}
-		require_once ABSPATH . 'wp-admin/includes/file.php';
 		add_filter( 'upload_dir', 'pt_careers_upload_dir' );
 		$moved = wp_handle_upload( $file, [ 'test_form' => false, 'mimes' => $ok, 'unique_filename_callback' => function ( $dir, $name, $ext ) { return wp_generate_password( 20, false ) . '-' . sanitize_file_name( $name ); } ] ); // random prefix: the folder is denied by .htaccess on Apache, and unguessable on Nginx hosts
 		remove_filter( 'upload_dir', 'pt_careers_upload_dir' );
-		if ( empty( $moved['file'] ) ) { $fail( $es ? 'No se pudo cargar el currículum.' : 'The resume could not be uploaded.' ); }
-		$attach[] = $moved['file'];
+		if ( empty( $moved['file'] ) ) { $fail( $es ? 'No se pudo cargar el archivo.' : 'The file could not be uploaded.' ); }
+		$attach[ $key ] = $moved['file'];
 	}
-	// Store.
-	$who  = trim( ( $name['First Name'] ?? $name['Nombre'] ?? '' ) . ' ' . ( $name['Last Name'] ?? $name['Apellido'] ?? '' ) );
-	$pos  = $rows[0][1] ?? '';
-	$body = '';
-	foreach ( $rows as $r ) {
-		if ( $r[0] === 'section' ) { $body .= "\n== " . $r[1] . " ==\n"; continue; }
-		if ( $r[1] !== '' ) { $body .= $r[0] . ': ' . $r[1] . "\n"; }
+	$midstream = $region !== 'ca' && stripos( $ans['location'] ?? '', 'Midstream' ) !== false;
+	$who   = trim( ( $ans['first'] ?? '' ) . ' ' . ( $ans['last'] ?? '' ) );
+	$email = $ans['email'] ?? '';
+	$pos   = $ans['position'] ?? '';
+	$loc   = $ans['location'] ?? '';
+	// Readable email: name and contact first, then the five answers, one per line. Empty answers are left out.
+	$lines = [ $who, $email, $ans['phone'] ?? '', '' ];
+	foreach ( pt_careers_email_labels( $f['lang'] ) as $k => $label ) {
+		if ( ( $ans[ $k ] ?? '' ) !== '' ) { $lines[] = $label . ': ' . $ans[ $k ]; }
 	}
-	$title = sprintf( '%s: %s (%s)', $who ?: 'Applicant', $pos ?: 'Application', $f['tab'] );
-	$pid = wp_insert_post( [
+	$names = array_map( function ( $p ) { return preg_replace( '/^[A-Za-z0-9]{20}-/', '', basename( $p ) ); }, $attach );
+	if ( $names ) { $lines[] = ''; $lines[] = ( $es ? 'Adjuntos: ' : 'Attached: ' ) . implode( ', ', $names ); }
+	$body = implode( "\n", $lines ) . "\n";
+	$title = sprintf( '%s, %s, %s', $pos ?: 'General application', $loc ?: $f['tab'], $who ?: 'Applicant' );
+	wp_insert_post( [
 		'post_type'    => 'pt_application',
 		'post_status'  => 'private',
-		'post_title'   => $title,
+		'post_title'   => $title . ' (' . $f['tab'] . ')',
 		'post_content' => $body,
-		'meta_input'   => [ '_pt_region' => $region, '_pt_email' => $email, '_pt_resume' => $attach[0] ?? '', '_pt_midstream' => $midstream ? 1 : 0 ],
+		'meta_input'   => [ '_pt_region' => $region, '_pt_email' => $email, '_pt_resume' => $attach['resume'] ?? '', '_pt_cover' => $attach['cover'] ?? '', '_pt_midstream' => $midstream ? 1 : 0 ],
 	] );
-	// Email.
 	$to  = pt_careers_recipients( $region, $midstream );
 	$hdr = [ 'Content-Type: text/plain; charset=UTF-8' ];
 	foreach ( $to['cc'] as $cc ) { $hdr[] = 'Cc: ' . $cc; }
 	if ( $email ) { $hdr[] = 'Reply-To: ' . ( $who ? "$who <$email>" : $email ); }
-	$subject = sprintf( '[ProTorque Careers] %s', $title );
-	$intro   = "Application received " . date_i18n( 'F j, Y g:i a' ) . " via " . home_url( '/careers/' ) . ( $pid ? "\nStored in WordPress: " . admin_url( 'post.php?post=' . $pid . '&action=edit' ) : '' ) . "\n";
-	wp_mail( $to['to'], $subject, $intro . $body, $hdr, $attach );
+	wp_mail( $to['to'], 'Job application: ' . $title, $body, $hdr, array_values( $attach ) );
 	wp_safe_redirect( add_query_arg( [ 'applied' => 'ok', 'region' => $region ], $back ) . '#apply' );
 	exit;
 }
@@ -348,6 +292,8 @@ add_action( 'add_meta_boxes', function () {
 		echo '<p><strong>Region:</strong> ' . esc_html( strtoupper( get_post_meta( $post->ID, '_pt_region', true ) ) ) . '</p>';
 		echo '<p><strong>Email:</strong> ' . esc_html( get_post_meta( $post->ID, '_pt_email', true ) ) . '</p>';
 		echo '<p><strong>Midstream:</strong> ' . ( get_post_meta( $post->ID, '_pt_midstream', true ) ? 'Yes' : 'No' ) . '</p>';
+		$c = get_post_meta( $post->ID, '_pt_cover', true );
 		echo '<p><strong>Resume:</strong> ' . ( $r ? esc_html( basename( $r ) ) . ' (on the server under uploads/applications, attached to the notification email)' : 'None' ) . '</p>';
+		echo '<p><strong>Cover letter:</strong> ' . ( $c ? esc_html( basename( $c ) ) : 'None' ) . '</p>';
 	}, 'pt_application', 'side' );
 } );

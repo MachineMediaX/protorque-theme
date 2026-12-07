@@ -311,6 +311,169 @@ function pt_migration_privacy_policy() {
 }
 add_action( 'init', 'pt_migration_privacy_policy', 26 );
 
+/**
+ * 2026-12-07 (launch, careers briefing): the four open postings, all under ProTorque Energy Canada.
+ * Power Tong Tech and CATM Tech are Kim's year-round postings; Thread Cop and Oilfield Services Dispatcher mirror Indeed
+ * and link to it as a second way to apply. Floorhand/Roughneck and Swamper are removed if present.
+ */
+function pt_migration_jobs_launch() {
+	if ( pt_migration_done( 'jobs-launch-2026-12-07' ) ) {
+		return;
+	}
+	foreach ( [ 'Floorhand/Roughneck', 'Floorhand', 'Roughneck', 'Swamper' ] as $gone ) {
+		foreach ( get_posts( [ 'post_type' => 'pt_job', 'post_status' => 'any', 'title' => $gone, 'numberposts' => -1, 'fields' => 'ids' ] ) as $id ) {
+			wp_delete_post( $id, true );
+		}
+	}
+	$h  = function ( $t ) { return "<h4>$t</h4>\n"; };
+	$p  = function ( $t ) { return "<p>$t</p>\n"; };
+	$ul = function ( array $items ) { return '<ul><li>' . implode( "</li>\n<li>", $items ) . "</li></ul>\n"; };
+	$jobs = [
+		[
+			'title' => 'Power Tong Tech', 'slug' => 'power-tong-tech', 'city' => 'Red Deer or Grande Prairie', 'pay' => 'CA$120,000 to CA$150,000 a year', 'discipline' => 'Tubular Running Services', 'indeed' => '', 'order' => 4,
+			'content' =>
+				$p( 'The Power Tong Tech is responsible for operating and maintaining power tongs used in drilling and completion operations. This role involves ensuring the safe and efficient handling of tubular goods, making connections, and performing various tasks related to well servicing.' ) .
+				$h( 'Key Responsibilities' ) . $ul( [
+					'Operate power tongs to make and break connections.',
+					'Ensure all equipment is properly maintained and in safe working order.',
+					'Collaborate with the drilling crew to plan and execute operations.',
+					'Conduct pre-operation inspections and report any issues or maintenance needs.',
+					'Adhere to safety protocols and industry regulations to minimize risks.',
+					'Assist in training and mentoring junior operators and crew members.',
+					'Maintain accurate records of operations and equipment usage.',
+					'Respond promptly to emergencies or equipment malfunctions.',
+				] ) .
+				$h( 'Qualifications' ) . $ul( [
+					'Previous experience as a Power Tong Operator or in a related field.',
+					'Strong mechanical aptitude and troubleshooting skills.',
+					'Knowledge of drilling and completion processes.',
+					'Ability to work in a physically demanding environment and on a flexible schedule.',
+					'Excellent communication and teamwork skills.',
+				] ) .
+				$h( 'Working Conditions' ) . $ul( [
+					'Work is typically performed in outdoor environments, often in remote locations.',
+					'May require extended hours, including nights and weekends, depending on project needs.',
+					'Must be able to lift heavy objects and work at heights.',
+				] ) .
+				$h( 'Pay and Benefits' ) . $p( 'CA$120,000 to CA$150,000 a year. Full-time, in person. Dental care, extended health care and vision care.' ),
+		],
+		[
+			'title' => 'CATM Tech', 'slug' => 'catm-tech', 'city' => 'Red Deer or Grande Prairie', 'pay' => 'CA$100,000 to CA$150,000 a year', 'discipline' => 'Tubular Running Services', 'indeed' => '', 'order' => 3,
+			'content' =>
+				$p( 'As a Computer Analyzed Torque Monitoring (CATM) Technician for ProTorque Energy Canada, you reliably and accurately monitor and control tubular connection make-up using the WinCatt, MTT or WeCatt torque turn management system.' ) .
+				$h( 'Essential Duties and Responsibilities' ) . $ul( [
+					'Adhere to all company policies and safety practices.',
+					'Abide by all site-specific safety practices, rules and orientations.',
+					'Be ready to produce all valid and mandatory safety certificates upon request.',
+					'Practise good housekeeping in all work and shop locations.',
+					'Properly maintain and keep clean all equipment, property and vehicles.',
+					'Obey all traffic laws and always drive responsibly.',
+					'Demonstrate punctuality by arriving on time and fit for duty.',
+					'Perform monthly load cell calibrations.',
+					'Ensure all equipment is in good working order and that consumables are fully stocked.',
+					'Know how your equipment works and how to maintain it properly.',
+					'Strong knowledge of all connection running procedures, torque tables and API standards.',
+					'Know how to use the WinCatt torque turn management system and be able to correctly complete a job from start to finish.',
+					'Work together with tong hands and other service companies to provide the best service possible.',
+					'Communicate with consultants to gather information so the job runs as smoothly and efficiently as possible.',
+					'Provide expert knowledge of tubular running services to all ProTorque customers.',
+					'Build and maintain good customer relations.',
+				] ) .
+				$h( 'Required Qualifications' ) . $ul( [
+					'Valid Alberta driver’s licence with a ProTorque approved driver abstract.',
+					'High school diploma or equivalent.',
+					'Must possess and maintain valid H2S, First Aid, CSO, WHMIS and TDG safety certificates.',
+					'Previous work experience in the oil and gas industry is an asset.',
+					'Basic computer skills are an asset.',
+					'Excellent organizational and time management skills.',
+					'Exceptional written, verbal and interpersonal communication skills.',
+					'Ability to handle multiple priorities in a fast-paced environment.',
+					'Ability to handle monotonous work for long periods of time.',
+					'Superior work ethic and an ability to perform in a leadership role.',
+				] ) .
+				$h( 'Pay and Benefits' ) . $p( 'CA$100,000 to CA$150,000 a year. Full-time, in person. Dental care, extended health care and vision care.' ),
+		],
+		[
+			'title' => 'Thread Cop', 'slug' => 'thread-cop', 'city' => 'Grande Prairie', 'pay' => '$70,000 to $100,000 a year', 'discipline' => 'Tubular Running Services', 'indeed' => 'https://ca.indeed.com/viewjob?jk=cfa8f7d43bd215b2', 'order' => 2,
+			'content' =>
+				$p( 'The Thread Cop is responsible for inspecting, cleaning, protecting, and managing the integrity of threaded pipe connections used in oilfield operations. This role plays a key part in maintaining safety, quality, and efficiency by ensuring all tubular components meet company and client specifications before use or transport. The ideal candidate is detail-oriented, safety-conscious, and familiar with oilfield service environments.' ) .
+				$h( 'Key Responsibilities' ) . $ul( [
+					'Inspect and verify the condition of pipe threads (both internal and external) for damage, corrosion, or debris.',
+					'Clean, re-dope, and cap or plug threads using approved materials and procedures.',
+					'Apply and remove thread protectors as required for storage, handling, or transport.',
+					'Identify and tag defective pipe or equipment, reporting non-conformities to the Shop Foreman or Quality Control.',
+					'Maintain accurate records of inspection and cleaning activities.',
+					'Operate tools and equipment safely, including thread cleaners, pressure washers, and material-handling devices.',
+					'Follow all company safety policies, procedures, and hazard identification processes.',
+					'Assist with yard organization, loadouts, and general maintenance of work areas.',
+					'Communicate effectively with the operations and logistics teams to ensure workflow efficiency.',
+				] ) .
+				$h( 'Qualifications and Skills' ) . $ul( [
+					'Previous experience in a thread cleaning or pipe inspection role is an asset.',
+					'Knowledge of API thread types and oilfield tubulars preferred.',
+					'Ability to safely handle heavy materials and operate in industrial environments.',
+					'Strong attention to detail and quality assurance mindset.',
+					'Good communication and teamwork skills.',
+					'Physically fit and able to work outdoors in various weather conditions.',
+					'Valid Class 5 driver’s licence with clean abstract (Class 1 or 3 an asset).',
+					'Must be willing to comply with company drug and alcohol policy and pre-employment testing.',
+				] ) .
+				$h( 'Pay and Benefits' ) . $p( '$70,000 to $100,000 a year. Full-time, in person. Dental care, extended health care and vision care.' ),
+		],
+		[
+			'title' => 'Oilfield Services Dispatcher', 'slug' => 'oilfield-services-dispatcher', 'city' => 'Bonnyville', 'pay' => '$70,000 to $100,000 a year', 'discipline' => 'Operations', 'indeed' => 'https://ca.indeed.com/viewjob?jk=ffe63b95fc56f11b', 'order' => 1,
+			'content' =>
+				$p( 'ProTorque Energy Canada is seeking an experienced Dispatcher to coordinate field operations and ensure timely delivery of services in a fast-paced oilfield environment.' ) .
+				$h( 'Key Responsibilities' ) . $ul( [
+					'Schedule and dispatch crews, equipment, and trucks for field operations.',
+					'Monitor job progress and adjust dispatch as needed to meet operational demands.',
+					'Maintain accurate records of job assignments, crew hours, and equipment movement.',
+					'Communicate effectively with clients, supervisors, and field personnel.',
+					'Respond promptly to changes, delays, or emergencies in the field.',
+					'Ensure compliance with safety protocols and company policies.',
+					'Update and track jobs in dispatching and reporting software (for example, Computer Hands and Workhub).',
+					'Support logistics, inventory tracking, and coordination of third-party services when necessary.',
+				] ) .
+				$h( 'Qualifications' ) . $ul( [
+					'Minimum 2 years of dispatching experience in oilfield or industrial services.',
+					'Strong knowledge of oilfield equipment, terminology, and field operations.',
+					'Excellent communication, organizational, and multitasking skills.',
+					'Ability to work under pressure and adapt to rapidly changing priorities.',
+					'Proficient with dispatch software, Microsoft Office Suite, and digital reporting tools.',
+					'Strong problem-solving skills and attention to detail.',
+					'Availability for on-call rotations, evenings, or weekends as required.',
+				] ) .
+				$h( 'What We Offer' ) . $ul( [
+					'Competitive wage and benefits package.',
+					'Opportunities for career advancement.',
+					'A supportive and safety-focused work environment.',
+					'Training and ongoing development.',
+				] ) .
+				$h( 'Pay and Benefits' ) . $p( '$70,000 to $100,000 a year. Full-time, in person, with evenings, weekends and on-call as needed. Dental care, extended health care, vision care and paid time off.' ),
+		],
+	];
+	foreach ( $jobs as $j ) {
+		$existing = get_page_by_path( $j['slug'], OBJECT, 'pt_job' );
+		$args = [
+			'post_type'    => 'pt_job',
+			'post_status'  => 'publish',
+			'post_title'   => $j['title'],
+			'post_name'    => $j['slug'],
+			'post_content' => $j['content'],
+			'menu_order'   => $j['order'],
+			'post_date'    => gmdate( 'Y-m-d H:i:s', strtotime( '2026-12-07 08:00:00' ) + $j['order'] * 60 ),
+		];
+		if ( $existing ) { $args['ID'] = $existing->ID; }
+		$id = $existing ? wp_update_post( $args ) : wp_insert_post( $args );
+		if ( ! $id || is_wp_error( $id ) ) { continue; }
+		foreach ( [ 'country' => 'Canada', 'region' => 'AB', 'city' => $j['city'], 'discipline' => $j['discipline'], 'employment_type' => 'Full-time', 'pay' => $j['pay'], 'indeed_url' => $j['indeed'] ] as $k => $v ) {
+			update_post_meta( $id, '_pt_job_' . $k, $v );
+		}
+	}
+	pt_migration_mark( 'jobs-launch-2026-12-07' );
+}
+add_action( 'init', 'pt_migration_jobs_launch', 28 );
+
 /** 2026-12-07 (launch): once the site answers on ptenergy.com, let search engines index it (the dev address stays noindex). */
 add_action( 'init', function () {
 	if ( wp_installing() || pt_migration_done( 'launch-indexing' ) ) {

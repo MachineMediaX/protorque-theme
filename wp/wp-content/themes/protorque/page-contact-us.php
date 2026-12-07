@@ -19,6 +19,7 @@ $offices = [
 		'dispatch'   => [ [ 'Grande Prairie', '+1.780.288.6128', '+17802886128' ], [ 'Red Deer', '+1.780.933.0404', '+17809330404' ] ],
 		'email'      => 'PTCT.Sales@ptenergy.com',
 		'address'    => [ 'Canada Head Office', '1700, 520-5th Ave SW', 'Calgary, AB T2P 3R7' ],
+		'shop'       => [ 'Red Deer Shop', '70 Queens Dr', 'Red Deer, AB T4P 0R4' ], // new Red Deer shop (Kim, Dec 2026)
 		'regions'    => 'Calgary, Red Deer, Edmonton, Grande Prairie',
 		'directions' => 'https://www.google.com/maps/dir/?api=1&destination=1700%2C%20520-5th%20Ave%20SW%2C%20Calgary%2C%20AB%20T2P%203R7',
 	],
@@ -74,6 +75,7 @@ get_header();
 						<p class="pt-office__dispatch">24 Hour Dispatch</p>
 						<p><?php foreach ( $o['dispatch'] as $i => [ $label, $num, $tel ] ) : ?><?php echo $i ? '<br>' : ''; ?><?php echo $label ? esc_html( $label ) . ' ' : ''; ?><a href="tel:<?php echo esc_attr( $tel ); ?>"><?php echo esc_html( $num ); ?></a><?php endforeach; ?><br><a href="mailto:<?php echo esc_attr( $o['email'] ); ?>"><?php echo esc_html( $o['email'] ); ?></a></p>
 						<p><strong><?php echo esc_html( $o['address'][0] ); ?></strong><br><?php echo esc_html( $o['address'][1] ); ?><br><?php echo esc_html( $o['address'][2] ); ?></p>
+						<?php if ( ! empty( $o['shop'] ) ) : ?><p><strong><?php echo esc_html( $o['shop'][0] ); ?></strong><br><?php echo esc_html( $o['shop'][1] ); ?><br><?php echo esc_html( $o['shop'][2] ); ?></p><?php endif; ?>
 						<?php if ( $o['regions'] ) : ?><p><strong>Operating across</strong><br><?php echo esc_html( $o['regions'] ); ?></p><?php endif; ?>
 					</div>
 				</li>

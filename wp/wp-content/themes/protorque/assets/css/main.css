@@ -669,6 +669,8 @@ p { text-wrap: pretty; }
 .pt-job__body li { margin: 4px 0; }
 .pt-job__body p { margin: 10px 0; }
 .pt-job__body .pt-btn { margin-top: 20px; }
+.pt-job__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.pt-job__indeed { margin-top: 20px; font-weight: 600; color: var(--pt-red); text-decoration: underline; text-underline-offset: 3px; }
 
 /* Forms (Contact Form 7) */
 .pt-form { padding: 104px var(--pt-gutter) 112px; }
