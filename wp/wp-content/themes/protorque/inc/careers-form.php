@@ -10,7 +10,7 @@
 /** Recipients. Filter 'pt_careers_recipients' to change without editing the theme. */
 function pt_careers_recipients( $region, $midstream ) {
 	$r = [
-		'ca'      => [ 'to' => [ 'PTCT.Careers@ptenergy.com' ], 'cc' => [] ],  // Shane, Nov 27: the address originally requested for Canada; the old site's form had none and fell back to the admin address. Kim to confirm.
+		'ca'      => [ 'to' => [ 'PTCT.Careers@ptenergy.com' ], 'cc' => [ 'ptenergycompanies@gmail.com' ] ],  // as on the old site (careers briefing, Dec 7; Kim Dec 1: keep the same for now)
 		'us'      => [ 'to' => [ 'PTE.Careers@ptenergy.com' ], 'cc' => [ 'ptenergycompanies@gmail.com' ] ],
 		'us-mid'  => [ 'to' => [ 'PTEM.Careers@ptenergy.com' ], 'cc' => [ 'ptenergycompanies@gmail.com' ] ],
 	];
