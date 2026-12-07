@@ -10,9 +10,9 @@
 /** Recipients. Filter 'pt_careers_recipients' to change without editing the theme. */
 function pt_careers_recipients( $region, $midstream ) {
 	$r = [
-		'ca'      => [ 'to' => [ 'PTCT.Careers@ptenergy.com' ], 'cc' => [ 'ptenergycompanies@gmail.com' ] ],  // as on the old site (careers briefing, Dec 7; Kim Dec 1: keep the same for now)
-		'us'      => [ 'to' => [ 'PTE.Careers@ptenergy.com' ], 'cc' => [ 'ptenergycompanies@gmail.com' ] ],
-		'us-mid'  => [ 'to' => [ 'PTEM.Careers@ptenergy.com' ], 'cc' => [ 'ptenergycompanies@gmail.com' ] ],
+		'ca'      => [ 'to' => [ 'PTCT.Careers@ptenergy.com' ], 'cc' => [] ],
+		'us'      => [ 'to' => [ 'PTE.Careers@ptenergy.com' ], 'cc' => [] ],
+		'us-mid'  => [ 'to' => [ 'PTEM.Careers@ptenergy.com' ], 'cc' => [] ],
 	];
 	$key = $region === 'ca' ? 'ca' : ( $midstream ? 'us-mid' : 'us' );
 	return apply_filters( 'pt_careers_recipients', $r[ $key ], $region, $midstream );
@@ -27,9 +27,7 @@ function pt_careers_spec( $lang = 'en' ) {
 	$es = $lang === 'es';
 	$us = $lang !== 'en';
 	$t  = function ( $en, $sp ) use ( $es ) { return $es ? $sp : $en; };
-	$locs = $us
-		? [ 'Midland, TX', $t( 'Midstream division (Permian Basin and New Mexico)', 'División Midstream (Cuenca Pérmica y Nuevo México)' ), $t( 'Either', 'Cualquiera' ) ]
-		: [ 'Red Deer', 'Grande Prairie', 'Either' ];
+	$locs = [ 'Red Deer', 'Grande Prairie', 'Either' ]; // Canada only; USA applications are all Midland, TX (Shane, Dec 7)
 	$exp = [ $t( 'None', 'Ninguna' ), $t( 'Less than 1 year', 'Menos de 1 año' ), $t( '1 to 3 years', '1 a 3 años' ), $t( '3 to 5 years', '3 a 5 años' ), $t( 'More than 5 years', 'Más de 5 años' ) ];
 	$yn  = [ $t( 'Yes', 'Sí' ), 'No' ];
 	$rows = [
@@ -43,9 +41,11 @@ function pt_careers_spec( $lang = 'en' ) {
 		[ 'file', $t( 'Cover letter (optional, PDF or Word)', 'Carta de presentación (opcional, PDF o Word)' ), 0, null, 'half', 'cover' ],
 		[ 'h', $t( 'About You', 'Sobre Usted' ) ],
 		[ 'select', $t( 'Which position are you applying for?', '¿A qué puesto se postula?' ), 1, 'positions', 'half', 'position' ],
-		[ 'radio', $t( 'Preferred location', 'Ubicación preferida' ), 1, $locs, 'half', 'location' ],
-		[ 'radio', $t( 'Oil and gas experience', 'Experiencia en petróleo y gas' ), 1, $exp, 'wide', 'experience' ],
 	];
+	if ( ! $us ) {
+		$rows[] = [ 'radio', 'Preferred location', 1, $locs, 'half', 'location' ];
+	}
+	$rows[] = [ 'radio', $t( 'Oil and gas experience', 'Experiencia en petróleo y gas' ), 1, $exp, 'wide', 'experience' ];
 	if ( $us ) {
 		$rows[] = [ 'text', $t( 'Which safety certifications do you hold?', '¿Qué certificaciones de seguridad tiene?' ), 0, null, 'wide', 'certs' ];
 	} else {
@@ -227,7 +227,8 @@ function pt_careers_handle() {
 		if ( empty( $moved['file'] ) ) { $fail( $es ? 'No se pudo cargar el archivo.' : 'The file could not be uploaded.' ); }
 		$attach[ $key ] = $moved['file'];
 	}
-	$midstream = $region !== 'ca' && stripos( $ans['location'] ?? '', 'Midstream' ) !== false;
+	$midstream = false;
+	if ( $region !== 'ca' ) { $ans['location'] = 'Midland, TX'; }
 	$who   = trim( ( $ans['first'] ?? '' ) . ' ' . ( $ans['last'] ?? '' ) );
 	$email = $ans['email'] ?? '';
 	$pos   = $ans['position'] ?? '';
