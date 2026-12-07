@@ -474,6 +474,23 @@ function pt_migration_jobs_launch() {
 }
 add_action( 'init', 'pt_migration_jobs_launch', 28 );
 
+/** 2026-12-07 (launch): the Privacy Policy page took /privacy-policy-2/ because WordPress's default draft held the slug. Free it and move the page. */
+add_action( 'init', function () {
+	if ( wp_installing() || pt_migration_done( 'privacy-slug' ) ) {
+		return;
+	}
+	$live = get_option( 'wp_page_for_privacy_policy' ) ? get_post( (int) get_option( 'wp_page_for_privacy_policy' ) ) : null;
+	if ( $live && $live->post_name !== 'privacy-policy' ) {
+		foreach ( get_posts( [ 'post_type' => 'page', 'name' => 'privacy-policy', 'post_status' => [ 'draft', 'pending', 'private', 'trash', 'auto-draft', 'publish' ], 'numberposts' => -1 ] ) as $other ) {
+			if ( (int) $other->ID !== (int) $live->ID ) {
+				wp_update_post( [ 'ID' => $other->ID, 'post_name' => 'privacy-policy-old-draft' ] );
+			}
+		}
+		wp_update_post( [ 'ID' => $live->ID, 'post_name' => 'privacy-policy' ] );
+	}
+	pt_migration_mark( 'privacy-slug' );
+}, 29 );
+
 /** 2026-12-07 (launch): once the site answers on ptenergy.com, let search engines index it (the dev address stays noindex). */
 add_action( 'init', function () {
 	if ( wp_installing() || pt_migration_done( 'launch-indexing' ) ) {
@@ -582,6 +599,7 @@ function pt_legacy_redirects(): array {
 		'/careers-application-usa-spanish'                       => '/careers/',
 		'/privacy'                                               => '/privacy-policy/',
 		'/privacy-2'                                             => '/privacy-policy/',
+		'/privacy-policy-2'                                      => '/privacy-policy/',
 		'/portfolio'                                             => '/news/',
 		'/portfolio-category/news'                               => '/news/',
 		'/portfolio-category/products'                           => $eq,
