@@ -518,6 +518,21 @@ add_action( 'init', function () {
 	pt_migration_mark( 'contact-country-routing' );
 }, 30 );
 
+/** 2026-12-07 (Kim, for Landon): no pay amounts on job postings. Removes the pay field and the amounts from the posting text. */
+add_action( 'init', function () {
+	if ( wp_installing() || pt_migration_done( 'jobs-no-pay' ) ) {
+		return;
+	}
+	foreach ( get_posts( [ 'post_type' => 'pt_job', 'post_status' => 'any', 'numberposts' => -1 ] ) as $job ) {
+		delete_post_meta( $job->ID, '_pt_job_pay' );
+		$c = preg_replace( '#<h4>Pay and Benefits</h4>\s*<p>[^<]*?a year\.\s*#', "<h4>Benefits</h4>\n<p>", $job->post_content );
+		if ( $c !== $job->post_content ) {
+			wp_update_post( [ 'ID' => $job->ID, 'post_content' => $c ] );
+		}
+	}
+	pt_migration_mark( 'jobs-no-pay' );
+}, 31 );
+
 /** 2026-12-07 (launch): once the site answers on ptenergy.com, let search engines index it (the dev address stays noindex). */
 add_action( 'init', function () {
 	if ( wp_installing() || pt_migration_done( 'launch-indexing' ) ) {

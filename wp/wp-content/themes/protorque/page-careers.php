@@ -63,7 +63,7 @@ get_header();
 			<div class="pt-jobs__list">
 				<?php foreach ( $jobs as $j ) :
 					$m = function ( $k ) use ( $j ) { return get_post_meta( $j->ID, '_pt_job_' . $k, true ); };
-					$meta = array_filter( [ trim( $m( 'city' ) . ( $m( 'region' ) ? ', ' . $m( 'region' ) : '' ) ), $m( 'employment_type' ), $m( 'pay' ) ] );
+					$meta = array_filter( [ trim( $m( 'city' ) . ( $m( 'region' ) ? ', ' . $m( 'region' ) : '' ) ), $m( 'employment_type' ) ] ); // no pay amounts (Landon, Dec 7)
 					$email = $m( 'apply_email' ) ?: 'careers@ptenergy.com';
 					?>
 				<details class="pt-job" id="job-<?php echo (int) $j->ID; ?>">
