@@ -160,7 +160,7 @@ get_header();
 				foreach ( $team as [ $name, $title, $file ] ) :
 					?>
 				<li class="pt-person">
-					<img src="<?php echo esc_url( "$img/about/team-$file.jpg" ); ?>" srcset="<?php echo esc_url( "$img/about/team-$file@2x.jpg" ); ?> 2x" alt="<?php echo esc_attr( $name ); ?>" width="300" height="300" loading="lazy">
+					<img src="<?php echo esc_url( "$img/about/team-$file.jpg" ) . '?v=' . PT_VERSION; ?>" srcset="<?php echo esc_url( "$img/about/team-$file@2x.jpg" ) . '?v=' . PT_VERSION; ?> 2x" alt="<?php echo esc_attr( $name ); ?>" width="300" height="300" loading="lazy">
 					<div class="pt-person__caption"><strong><?php echo esc_html( $name ); ?></strong><span><?php echo $title; ?></span></div>
 				</li>
 				<?php endforeach; ?>
