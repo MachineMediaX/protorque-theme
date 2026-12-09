@@ -545,6 +545,69 @@ add_action( 'init', function () {
 	pt_migration_mark( 'jobs-remove-thread-cop' );
 }, 32 );
 
+/**
+ * 2026-12-09 (Shane): replace the placeholder Privacy Policy (a store template naming another agency's address)
+ * with one written for what ptenergy.com actually collects.
+ */
+add_action( 'init', function () {
+	if ( wp_installing() || pt_migration_done( 'privacy-policy-v2' ) ) {
+		return;
+	}
+	$id = (int) get_option( 'wp_page_for_privacy_policy' );
+	$page = $id ? get_post( $id ) : get_page_by_path( 'privacy-policy', OBJECT, 'page' );
+	if ( ! $page ) {
+		return;
+	}
+	$h  = function ( $t ) { return "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">$t</h2>\n<!-- /wp:heading -->\n\n"; };
+	$p  = function ( $t ) { return "<!-- wp:paragraph -->\n<p>$t</p>\n<!-- /wp:paragraph -->\n\n"; };
+	$ul = function ( array $items ) { return "<!-- wp:list -->\n<ul class=\"wp-block-list\"><li>" . implode( '</li><li>', $items ) . "</li></ul>\n<!-- /wp:list -->\n\n"; };
+	$mail = '<a href="mailto:PTCT.Sales@ptenergy.com">PTCT.Sales@ptenergy.com</a>';
+	$content =
+		$p( '<em>Last updated: December 9, 2026</em>' ) .
+		$p( 'This policy explains how the ProTorque Energy Companies collect, use and protect personal information through this website, https://ptenergy.com/. The ProTorque Energy Companies are ProTorque Energy Canada Ltd., ProTorque Energy Inc. (USA) and ProTorque Energy SAS (Colombia), referred to here as "ProTorque", "we" or "us".' ) .
+		$h( 'Information We Collect' ) .
+		$p( '<strong>When you contact us.</strong> The contact form asks for your name, company, phone number, email address, country, project and message. We use the country you choose to send your enquiry to the right team.' ) .
+		$p( '<strong>When you apply for a job.</strong> The careers form asks for your name, email address and phone number, your resume and an optional cover letter, the position and location you are interested in, your oil and gas experience, your safety certifications, and whether you know anyone at ProTorque.' ) .
+		$p( '<strong>When you visit the site.</strong> Like most websites, we automatically receive technical information such as your IP address, browser and device type, the pages you visit and how you arrived at the site. We use cookies and Google Analytics, through Google Tag Manager, to understand how the site is used.' ) .
+		$p( 'We do not ask for payment details, and we do not knowingly collect information from anyone under 18.' ) .
+		$h( 'How We Use It' ) .
+		$ul( [
+			'To respond to your enquiry and provide the services or equipment you ask about.',
+			'To review your job application and contact you about it.',
+			'To understand how the website is used and improve it.',
+			'To keep the website secure and filter out spam.',
+			'To meet our legal and regulatory obligations.',
+		] ) .
+		$p( 'We do not sell your personal information, and we do not use it for marketing email without your permission.' ) .
+		$h( 'Who We Share It With' ) .
+		$p( 'Your information is seen by the ProTorque team handling your enquiry or application, and by service providers who help us run the website, only for that purpose:' ) .
+		$ul( [
+			'Kinsta, which hosts the website in Canada.',
+			'Postmark, which delivers the website’s form emails to our inboxes.',
+			'Google, which provides website analytics.',
+		] ) .
+		$p( 'Some of these providers process information outside your home country, including in the United States, where it may be subject to the laws of that country. We may also disclose information where the law requires it.' ) .
+		$h( 'How Long We Keep It' ) .
+		$p( 'We keep enquiries and job applications only as long as we need them for the purpose they were sent, or as long as the law requires. Applications may be kept for a reasonable period so we can consider you for other openings, unless you ask us to delete yours.' ) .
+		$h( 'How We Protect It' ) .
+		$p( 'The website is served over an encrypted connection (HTTPS), and form submissions and uploaded files are stored on a secured server with access limited to the people who need it. No method of transmission or storage is completely secure, but we take reasonable steps to protect your information.' ) .
+		$h( 'Cookies' ) .
+		$p( 'Cookies are small files your browser stores to remember settings and measure visits. You can block or delete cookies in your browser settings. The site will still work, although some measurement will not.' ) .
+		$h( 'Your Choices and Rights' ) .
+		$p( 'You can ask to see the personal information we hold about you, ask us to correct it, or ask us to delete it, subject to any legal requirement to keep it. You can also withdraw your consent to our use of it. Depending on where you live, privacy laws such as Canada’s Personal Information Protection and Electronic Documents Act, Alberta’s Personal Information Protection Act or Colombia’s Law 1581 of 2012 may give you further rights.' ) .
+		$h( 'Other Websites' ) .
+		$p( 'This site links to other websites, such as ProStar Equipment, Indeed and LinkedIn. Their own privacy policies apply when you visit them.' ) .
+		$h( 'Changes to This Policy' ) .
+		$p( 'We may update this policy from time to time. The date at the top shows when it last changed.' ) .
+		$h( 'Contact Us' ) .
+		$p( "For privacy questions or requests, email $mail or write to us at:" ) .
+		$p( 'ProTorque Energy Canada Ltd.<br>Attention: Privacy<br>1700, 520-5th Ave SW<br>Calgary, AB T2P 3R7' );
+	wp_update_post( [ 'ID' => $page->ID, 'post_content' => $content ] );
+	update_post_meta( $page->ID, '_pt_meta_description', 'How ProTorque collects, uses and protects personal information sent through ptenergy.com, including contact enquiries and job applications.' );
+	update_post_meta( $page->ID, '_pt_seo_title', 'Privacy Policy | ProTorque' );
+	pt_migration_mark( 'privacy-policy-v2' );
+}, 33 );
+
 /** 2026-12-07 (launch): once the site answers on ptenergy.com, let search engines index it (the dev address stays noindex). */
 add_action( 'init', function () {
 	if ( wp_installing() || pt_migration_done( 'launch-indexing' ) ) {
